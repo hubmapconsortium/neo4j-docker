@@ -8,8 +8,8 @@ services:
       - "7474:7474"
       - "7687:7687"
     volumes:
-      - "./localhost/data:/data"
-      - "./localhost/logs:/logs"
+      - "./prod/data:/data"
+      - "./prod/logs:/logs"
     environment:
       # Fallback password for a brand-new /data directory; ignored once /data has a system DB
       - NEO4J_AUTH=neo4j/change-me-in-env
