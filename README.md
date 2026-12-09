@@ -1,6 +1,6 @@
-# neo4j-docker 5.20.0
+# Neo4j Community Edition 5.26.35
 
-All the neo4j(`dev`, `test`, and `prod`) deployments use the same HuBMAP neo4j image. The neo4j configuration as well as database files are mounted from the host to the container for data persistence across container restarts.
+All the neo4j deployments use the same neo4j docker image. The neo4j database files are mounted from the host to the container for data persistence across container restarts.
 
 ## Data persistence via volume mount
 
@@ -31,18 +31,3 @@ And to stop the service:
 - Login with the username and password from the new database copy
 - Change the password in Neo4j browser by typing: `:server change-password` then enter the existing password and new one
 
-## Update HuBMAP neo4j docker image
-
-All the `localhost`, `dev`, and `prod` versions is based on the same `hubmap/neo4j-image` image. To update the neo4j image, recrerate it with 
-
-````
-cd neo4j-image
-docker build -t hubmap/neo4j-image:5.20.0 .
-````
-
-Then publish it to the DockerHub:
-
-````
-docker login
-docker push hubmap/neo4j-image:5.20.0
-````
