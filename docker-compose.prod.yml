@@ -17,13 +17,17 @@ services:
       - NEO4J_initial_dbms_default__database=hubmap
       # Copies APOC Core from /var/lib/neo4j/labs into /plugins on startup
       - NEO4J_PLUGINS=["apoc"]
+      # Explicit heap and pagecache sizing (replaces 512M learning defaults)
+      - NEO4J_server_memory_heap_initial__size=4G
+      - NEO4J_server_memory_heap_max__size=4G
+      - NEO4J_server_memory_pagecache_size=4G
     deploy:
       # Modify this based on the actual VM resource
       resources:
         limits:
-          memory: 16G
+          memory: 14G
         reservations:
-          memory: 12G
+          memory: 10G
     healthcheck:
       test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:7474 || exit 1"]
       interval: 15s
