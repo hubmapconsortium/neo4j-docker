@@ -11,8 +11,6 @@ services:
       - "./localhost/data:/data"
       - "./localhost/logs:/logs"
     environment:
-      # Fallback password for a brand-new /data directory; ignored once /data has a system DB
-      - NEO4J_AUTH=neo4j/change-me-in-env
       # Set default database to hubmap
       - NEO4J_initial_dbms_default__database=hubmap
       # Copies APOC Core from /var/lib/neo4j/labs into /plugins on startup
