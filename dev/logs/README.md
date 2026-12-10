@@ -1,0 +1,1 @@
+This `logs` directory contains all the neo4j log files mounted for data persistence.

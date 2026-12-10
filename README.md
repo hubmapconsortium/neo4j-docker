@@ -1,48 +1,80 @@
-# neo4j-docker 5.20.0
+# HuBMAP Neo4j Docker
 
-All the neo4j(`dev`, `test`, and `prod`) deployments use the same HuBMAP neo4j image. The neo4j configuration as well as database files are mounted from the host to the container for data persistence across container restarts.
+The current release is based on the official Docker image `neo4j:5.26.35-community` with database files and logs mounted under `./<env>/data` and `./<env>/logs` for persistence across container restarts.
 
-## Data persistence via volume mount
+## Configuration
 
-There's an empty directory under each version's sub-directory named `data`, which is the database to be mounted from host to the neo4j container for data persistence.
+All environments (`localhost`, `dev`, and `prod`) share a single `docker-compose.yml` and `.env` file:
 
-If you have an exported version of the database, for instance `$NEO4J_HOME/data`. Copy all the files within `data` to this `data` before starting the container.
+1. Create `.env` in this directory (with `localhost` active and `dev` / `prod` commented out by default):
 
+```env
+ENV=localhost
+NEO4J_HEAP_SIZE=1G
+NEO4J_PAGECACHE_SIZE=1G
+NEO4J_MEM_LIMIT=4G
+NEO4J_MEM_RESERVATION=2G
 
-## Spin up the neo4j container (shown for DEV)
+# ENV=dev
+# NEO4J_HEAP_SIZE=3G
+# NEO4J_PAGECACHE_SIZE=3G
+# NEO4J_MEM_LIMIT=8G
+# NEO4J_MEM_RESERVATION=6G
 
-We can start the neo4j container by:
+# ENV=prod
+# NEO4J_HEAP_SIZE=4G
+# NEO4J_PAGECACHE_SIZE=4G
+# NEO4J_MEM_LIMIT=14G
+# NEO4J_MEM_RESERVATION=10G
+```
 
-````
-./neo4j-docker.sh dev start
-````
+2. `docker-compose.yml` enforces required variables with `${VAR:?err}` so missing or empty values fail immediately rather than falling back to silent defaults.
+3. `neo4j-docker.sh` verifies `.env` exists before invoking `docker compose` and passes `ENV` matching the selected environment (`localhost`, `dev`, or `prod`).
 
-And to stop the service:
+## Spin up or stop the Neo4j container
 
-````
-./neo4j-docker.sh dev stop
-````
+Start the Neo4j container for an environment (`localhost`, `dev`, or `prod`):
 
-## Copy a database (shown for DEV)
+```bash
+./neo4j-docker.sh localhost start
+```
 
-- Stop the running container and remove it
-- Replace the whole `dev/data` directory with the new `data` directory containing the new database from either PROD copy or a backup
-- Start the container 
-- Login with the username and password from the new database copy
-- Change the password in Neo4j browser by typing: `:server change-password` then enter the existing password and new one
+Stop the service:
 
-## Update HuBMAP neo4j docker image
+```bash
+./neo4j-docker.sh localhost stop
+```
 
-All the `localhost`, `dev`, and `prod` versions is based on the same `hubmap/neo4j-image` image. To update the neo4j image, recrerate it with 
+## Data backup
 
-````
-cd neo4j-image
-docker build -t hubmap/neo4j-image:5.20.0 .
-````
+Create a timestamped `.tar.gz` archive of `<env>/data` into a target backup directory:
 
-Then publish it to the DockerHub:
+```bash
+./neo4j-data-backup.sh localhost /path/to/backups
+```
 
-````
-docker login
-docker push hubmap/neo4j-image:5.20.0
-````
+## Copy or restore a database between instances
+
+Use this workflow to recover from a backup or refresh a local or development instance (such as `dev` or `localhost`) from a `prod` data snapshot.
+
+1. Stop the target container so no files or transaction logs are actively locked:
+
+```bash
+./neo4j-docker.sh localhost stop
+```
+
+2. Replace the target `data` directory (for example, `localhost/data`) with the new `data` directory from your `prod` copy or backup archive. Ensure directory permissions match the container's Neo4j user if needed.
+3. Start the container with the updated `data` directory:
+
+```bash
+./neo4j-docker.sh localhost start
+```
+
+4. Log in to Neo4j Browser using the username and password stored in the copied database.
+5. Change the password in Cypher:
+
+```cypher
+ALTER CURRENT USER SET PASSWORD FROM 'old-password' TO 'new-password';
+```
+
+*(Or, click the username on the menu bar then click "Change DB User Password")*

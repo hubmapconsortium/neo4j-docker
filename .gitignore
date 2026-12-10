@@ -1,16 +1,21 @@
 # Ignore the mounted data
 localhost/data/*
 dev/data/*
-test/data/*
-stage/data/*
 prod/data/*
 
 **/.DS_Store
 
+# .env file in any path
+**/.env
+
 # Keep the empty README.md to preserve the data directory in github
 !localhost/data/README.md
 !dev/data/README.md
-!test/data/README.md
-!stage/data/README.md
 !prod/data/README.md
+
+# log files in any path
+**/*.log
+
+# Rotated log files
+**/*.log*
 
